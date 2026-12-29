@@ -1,34 +1,35 @@
 name: Build
 
 # Every push is tested and built. A tag such as v1.0.0, pushed or made on GitHub's release page,
-# also publishes a release with the installers.
+# also puts each installer on the release as soon as it has been tried on a real machine. To build
+# the files of an existing release again, run this workflow by hand and give its tag.
 on:
   push:
     branches: [main]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      tag: { description: 'Release to add installers to, such as v1.0.0' }
 
 permissions:
   contents: read
 
 env:
+  TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
   AVALONIA_TELEMETRY_OPTOUT: 1
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
 
 jobs:
-  test:
-    strategy:
-      matrix:
-        os: [windows-latest, macos-15-intel]
-    runs-on: ${{ matrix.os }}
+  test-windows:
+    runs-on: windows-latest
     steps:
       - name: Check out
         shell: bash
         run: &checkout |
           # This repository uses SHA-256 object names, which actions/checkout@v4 can't fetch.
           git init --quiet --object-format=sha256 .
-          git fetch --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git fetch --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" "${TAG:-$GITHUB_SHA}"
           git checkout --quiet FETCH_HEAD
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
@@ -55,6 +56,7 @@ jobs:
         run: *checkout
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
+      - run: dotnet test tests
       - run: packaging/macos/build.sh arm64
       - run: packaging/macos/build.sh x64
       - uses: actions/upload-artifact@v4
@@ -62,8 +64,10 @@ jobs:
 
   # Installs the finished files the way a person would, and checks that the app starts and stays open.
   try-windows:
-    needs: windows
+    needs: [windows, test-windows]
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with: { name: windows }
@@ -87,6 +91,17 @@ jobs:
           if (Test-Path "$dir\customVNC.exe") { throw "Uninstalling left files behind" }
       - uses: actions/upload-artifact@v4
         with: { name: screenshot-windows, path: windows.png }
+      - name: Put the installer on the release
+        if: env.TAG != ''
+        shell: bash
+        run: &publish |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --title "customVNC $TAG" --generate-notes || true
+          gh release upload "$TAG" $FILE --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FILE: customVNC-*-windows-x64-setup.exe
 
   try-macos:
     needs: macos
@@ -97,6 +112,8 @@ jobs:
           - { arch: arm64, os: macos-latest }
           - { arch: x64, os: macos-15-intel }
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with: { name: macos }
@@ -110,21 +127,11 @@ jobs:
           pkill -x customVNC
       - uses: actions/upload-artifact@v4
         with: { name: "screenshot-macos-${{ matrix.arch }}", path: macos.png }
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, try-windows, try-macos]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { pattern: "{windows,macos}", merge-multiple: true }
-      - name: Publish, or add the installers to a release made by hand
-        run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" --title "customVNC $GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" customVNC-* --clobber
+      - name: Put the installer on the release
+        if: env.TAG != ''
+        shell: bash
+        run: *publish
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          FILE: customVNC-*-macos-${{ matrix.arch }}.dmg

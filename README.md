@@ -6,21 +6,40 @@ A small app for Windows and macOS that shows and controls another computer's scr
 
 It works with the Screen Sharing built into macOS and with standard VNC servers on port 5900.
 
+**Set it up in three steps:** [install the viewer](#install) on the computer in front of you, [prepare the computer you want to see](#prepare-the-computer-you-want-to-see), then [connect](#connect).
+
 ## Install
 
-Download the file for your computer from the [latest release](../../releases/latest).
+### 1. Download
 
-**Windows 10 or 11**
+Open the [latest release](../../releases/latest) and find **Assets** below the description. Click the file for the computer you will be sitting at:
 
-1. Open `customVNC-…-windows-x64-setup.exe`. It needs no administrator rights.
+| Your computer | File to download |
+| --- | --- |
+| Windows 10 or 11 | `customVNC-<version>-windows-x64-setup.exe` |
+| Mac with Apple silicon (M1 or later) | `customVNC-<version>-macos-arm64.dmg` |
+| Mac with an Intel processor | `customVNC-<version>-macos-x64.dmg` |
+
+Not sure which Mac you have? Choose **Apple menu > About This Mac**. "Chip: Apple M…" means Apple silicon, and "Processor: … Intel" means Intel. Macs need macOS 14 or later.
+
+You don't need "Source code (zip)" or "Source code (tar.gz)". Those are for developers.
+
+### 2. Install on Windows
+
+1. Open the downloaded `.exe` file. If your browser says the file isn't commonly downloaded, choose to keep it.
 2. If Windows shows "Windows protected your PC", choose **More info > Run anyway**. The warning appears because the app isn't signed with a paid certificate.
-3. Open customVNC from the Start menu.
+3. Follow the installer. It needs no administrator rights.
+4. Open **customVNC** from the Start menu.
 
-**macOS 14 or later**
+### 2. Install on a Mac
 
-1. Open the `.dmg` file: `arm64` for Apple silicon, `x64` for an Intel Mac.
-2. Drag customVNC to Applications and open it.
-3. The first time, macOS blocks it because it isn't notarized by Apple. Go to **System Settings > Privacy & Security**, scroll down, and choose **Open Anyway**.
+1. Open the downloaded `.dmg` file and drag **customVNC** onto **Applications**.
+2. Open customVNC from Applications. macOS blocks it the first time, because the app isn't notarized by Apple. Close the message.
+3. Go to **System Settings > Privacy & Security**, scroll down to the message about customVNC, and choose **Open Anyway**. You only do this once per version.
+
+### Update or remove
+
+To update, download the newer version, close customVNC and install over the old one. Your settings stay. To remove it, use **Settings > Apps > Installed apps** on Windows, or drag customVNC from Applications to the Trash on a Mac.
 
 ## Prepare the computer you want to see
 
