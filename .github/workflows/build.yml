@@ -105,6 +105,9 @@ jobs:
 
   try-macos:
     needs: macos
+    # GitHub often has no free Apple silicon Macs and then cancels that job. So it is an extra check:
+    # both Mac installers go on the release once the same code has opened on an Intel Mac.
+    continue-on-error: ${{ matrix.arch == 'arm64' }}
     strategy:
       fail-fast: false
       matrix:
@@ -128,10 +131,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "screenshot-macos-${{ matrix.arch }}", path: macos.png }
       - name: Put the installer on the release
-        if: env.TAG != ''
+        if: env.TAG != '' && matrix.arch == 'x64'
         shell: bash
         run: *publish
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          FILE: customVNC-*-macos-${{ matrix.arch }}.dmg
+          FILE: customVNC-*-macos-*.dmg
