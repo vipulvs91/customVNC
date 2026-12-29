@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- This repository uses SHA-256 commit names, which .NET's SourceLink step rejects as invalid. -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+</Project>

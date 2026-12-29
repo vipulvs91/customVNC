@@ -3,7 +3,7 @@
 # Usage: build.sh arm64 (Apple silicon) or build.sh x64 (Intel)
 set -euo pipefail
 arch="$1"
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "$(dirname "$0")/../.." && pwd -P)"
 version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$root/src/customVNC.csproj")"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

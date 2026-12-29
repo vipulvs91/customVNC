@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the Windows installer into dist/. Runs on Linux and needs the .NET 10 SDK and NSIS (apt install nsis).
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "$(dirname "$0")/../.." && pwd -P)"
 version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$root/src/customVNC.csproj")"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
