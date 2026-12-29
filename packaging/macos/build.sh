@@ -23,4 +23,10 @@ iconutil -c icns "$work/icon.iconset" -o "$app/Contents/Resources/icon.icns"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
 ln -s /Applications "$work/image/Applications"
-hdiutil create -volname customVNC -srcfolder "$work/image" -ov -format UDZO "$root/dist/customVNC-$version-macos-$arch.dmg"
+
+# hdiutil now and then fails with "Resource busy" while macOS is still scanning the new files.
+for try in 1 2 3 4 5; do
+  hdiutil create -volname customVNC -srcfolder "$work/image" -ov -format UDZO "$root/dist/customVNC-$version-macos-$arch.dmg" && exit
+  sleep $((try * 5))
+done
+exit 1
