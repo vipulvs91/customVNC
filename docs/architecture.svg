@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">How customVNC works</title><desc id="d">On your computer, ScreenView passes mouse and key events to RfbClient, which sends them through the ssh program and an encrypted SSH tunnel to the SSH server on the remote computer, and on to its VNC server and desktop. Pictures of the screen travel back the same way.</desc>
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f5fbf"/></marker></defs>
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2560c"/></marker></defs>
+<rect width="1120" height="620" rx="16" fill="#f4f7fb"/>
+<line x1="40" y1="38" x2="84" y2="38" stroke="#c2560c" stroke-width="2.5" marker-end="url(#k)"/>
+<text x="94" y="43" text-anchor="start" font-size="13" font-weight="600" fill="#c2560c">Mouse, keys and requests for the next picture</text>
+<line x1="476" y1="38" x2="432" y2="38" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#p)"/>
+<text x="486" y="43" text-anchor="start" font-size="13" font-weight="600" fill="#1f5fbf">Pictures of the screen</text>
+<rect x="30" y="70" width="420" height="520" rx="14" fill="#e6edf7" stroke="#b4c3d8" stroke-width="1.5"/>
+<text x="240.0" y="100" text-anchor="middle" font-size="17" font-weight="700" fill="#182338">Your computer (Windows or macOS)</text>
+<rect x="740" y="70" width="350" height="520" rx="14" fill="#e6edf7" stroke="#b4c3d8" stroke-width="1.5"/>
+<text x="915.0" y="100" text-anchor="middle" font-size="17" font-weight="700" fill="#182338">Remote computer (Mac or VNC server)</text>
+<rect x="50" y="118" width="380" height="336" rx="12" fill="none" stroke="#1f5fbf" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="66" y="140" text-anchor="start" font-size="13" font-weight="600" fill="#1f5fbf">customVNC</text>
+<rect x="70" y="154" width="340" height="82" rx="10" fill="#ffffff" stroke="#c3cddb" stroke-width="1.5"/>
+<text x="240.0" y="182" text-anchor="middle" font-size="16" font-weight="600" fill="#182338">ScreenView</text>
+<text x="240.0" y="204" text-anchor="middle" font-size="13" fill="#51607a">Paints the picture. Reads mouse and keys.</text>
+<rect x="70" y="320" width="340" height="112" rx="10" fill="#ffffff" stroke="#c3cddb" stroke-width="1.5"/>
+<text x="240.0" y="348" text-anchor="middle" font-size="16" font-weight="600" fill="#182338">RfbClient</text>
+<text x="240.0" y="370" text-anchor="middle" font-size="13" fill="#51607a">Speaks the VNC protocol: signs in, unpacks</text>
+<text x="240.0" y="388" text-anchor="middle" font-size="13" fill="#51607a">pictures, and asks for the next one early</text>
+<text x="240.0" y="406" text-anchor="middle" font-size="13" fill="#51607a">so that no time is lost waiting.</text>
+<rect x="70" y="498" width="340" height="72" rx="10" fill="#fff8e6" stroke="#e0c479" stroke-width="1.5"/>
+<text x="240.0" y="526" text-anchor="middle" font-size="16" font-weight="600" fill="#182338">ssh</text>
+<text x="240.0" y="548" text-anchor="middle" font-size="13" fill="#51607a">Included with Windows and macOS</text>
+<rect x="765" y="498" width="300" height="72" rx="10" fill="#fff8e6" stroke="#e0c479" stroke-width="1.5"/>
+<text x="915.0" y="526" text-anchor="middle" font-size="16" font-weight="600" fill="#182338">SSH server</text>
+<text x="915.0" y="548" text-anchor="middle" font-size="13" fill="#51607a">Remote Login on a Mac, port 22</text>
+<rect x="765" y="320" width="300" height="112" rx="10" fill="#ffffff" stroke="#c3cddb" stroke-width="1.5"/>
+<text x="915.0" y="348" text-anchor="middle" font-size="16" font-weight="600" fill="#182338">VNC server</text>
+<text x="915.0" y="370" text-anchor="middle" font-size="13" fill="#51607a">Screen Sharing on a Mac, port 5900.</text>
+<text x="915.0" y="388" text-anchor="middle" font-size="13" fill="#51607a">Reached through the tunnel, so your</text>
+<text x="915.0" y="406" text-anchor="middle" font-size="13" fill="#51607a">router needs no port opened for it.</text>
+<rect x="765" y="154" width="300" height="82" rx="10" fill="#ffffff" stroke="#c3cddb" stroke-width="1.5"/>
+<text x="915.0" y="182" text-anchor="middle" font-size="16" font-weight="600" fill="#182338">Desktop</text>
+<text x="915.0" y="204" text-anchor="middle" font-size="13" fill="#51607a">The screen, mouse and keyboard input</text>
+<line x1="200" y1="238" x2="200" y2="317" stroke="#c2560c" stroke-width="2.5" marker-end="url(#k)"/>
+<line x1="280" y1="318" x2="280" y2="239" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#p)"/>
+<line x1="875" y1="318" x2="875" y2="239" stroke="#c2560c" stroke-width="2.5" marker-end="url(#k)"/>
+<line x1="955" y1="238" x2="955" y2="317" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#p)"/>
+<line x1="200" y1="434" x2="200" y2="495" stroke="#c2560c" stroke-width="2.5" marker-end="url(#k)"/>
+<line x1="280" y1="496" x2="280" y2="435" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#p)"/>
+<line x1="875" y1="496" x2="875" y2="435" stroke="#c2560c" stroke-width="2.5" marker-end="url(#k)"/>
+<line x1="955" y1="434" x2="955" y2="495" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#p)"/>
+<rect x="410" y="506" width="355" height="56" fill="#ffe9ad" stroke="#e0c479" stroke-width="1.5"/>
+<line x1="416" y1="522" x2="759" y2="522" stroke="#c2560c" stroke-width="2.5" marker-end="url(#k)"/>
+<line x1="759" y1="546" x2="416" y2="546" stroke="#1f5fbf" stroke-width="2.5" marker-end="url(#p)"/>
+<text x="595" y="446" text-anchor="middle" font-size="15" font-weight="600" fill="#6b5310">Encrypted SSH tunnel</text>
+<text x="595" y="465" text-anchor="middle" font-size="13" font-weight="400" fill="#6b5310">over your network, the</text>
+<text x="595" y="484" text-anchor="middle" font-size="13" font-weight="400" fill="#6b5310">internet or Tailscale</text>
+</svg>

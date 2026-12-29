@@ -1,0 +1,108 @@
+name: Build
+
+# Every push is tested and built. A tag such as v1.0.0 also publishes a release with the installers.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test tests
+
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - run: packaging/windows/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/*, if-no-files-found: error }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: packaging/macos/build.sh arm64
+      - run: packaging/macos/build.sh x64
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: dist/*, if-no-files-found: error }
+
+  # Installs the finished files the way a person would, and checks that the app starts and stays open.
+  try-windows:
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: windows }
+      - shell: pwsh
+        run: |
+          $setup = Get-Item customVNC-*-setup.exe
+          Start-Process $setup -ArgumentList /S -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\customVNC"
+          $app = Start-Process "$dir\customVNC.exe" -PassThru
+          Start-Sleep 10
+          if ($app.HasExited) { throw "The app closed with code $($app.ExitCode)" }
+          $app.Refresh()
+          if ($app.MainWindowTitle -ne "customVNC") { throw "No window: '$($app.MainWindowTitle)'" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $size = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $image = New-Object System.Drawing.Bitmap $size.Width, $size.Height
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
+          $image.Save("$pwd\windows.png")
+          Stop-Process $app; $app.WaitForExit()
+          Start-Process "$dir\uninstall.exe" -ArgumentList /S, "_?=$dir" -Wait
+          if (Test-Path "$dir\customVNC.exe") { throw "Uninstalling left files behind" }
+      - uses: actions/upload-artifact@v4
+        with: { name: screenshot-windows, path: windows.png }
+
+  try-macos:
+    needs: macos
+    runs-on: macos-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: macos }
+      - run: |
+          hdiutil attach customVNC-*-macos-arm64.dmg -mountpoint /tmp/image
+          cp -R /tmp/image/customVNC.app /Applications/
+          open /Applications/customVNC.app
+          sleep 10
+          pgrep -x customVNC || { echo "The app closed"; log show --last 1m --predicate 'process == "customVNC"' | tail -40; exit 1; }
+          screencapture -x macos.png || true
+          pkill -x customVNC
+      - uses: actions/upload-artifact@v4
+        with: { name: screenshot-macos, path: macos.png }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, try-windows, try-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "{windows,macos}", merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" customVNC-* --repo "$GITHUB_REPOSITORY" --title "customVNC $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
