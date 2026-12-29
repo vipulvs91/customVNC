@@ -98,7 +98,7 @@ packaging/windows/build.sh         # Windows installer; runs on Linux with NSIS
 packaging/macos/build.sh arm64     # Mac disk image; runs on a Mac (or x64)
 ```
 
-GitHub Actions does the same on every push. To publish a new version, change `<Version>` in `src/customVNC.csproj`, then push a tag such as `v1.0.1`.
+GitHub Actions does the same on every push. To publish a new version, change `<Version>` in `src/customVNC.csproj`, then publish a release with a new tag such as `v1.0.1` on GitHub's release page. The installers are added to it when the build has passed.
 
 | File in `src` | What it does |
 | --- | --- |

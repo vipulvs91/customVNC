@@ -1,6 +1,7 @@
 name: Build
 
-# Every push is tested and built. A tag such as v1.0.0 also publishes a release with the installers.
+# Every push is tested and built. A tag such as v1.0.0, pushed or made on GitHub's release page,
+# also publishes a release with the installers.
 on:
   push:
     branches: [main]
@@ -119,6 +120,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { pattern: "{windows,macos}", merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" customVNC-* --repo "$GITHUB_REPOSITORY" --title "customVNC $GITHUB_REF_NAME" --generate-notes
+      - name: Publish, or add the installers to a release made by hand
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --title "customVNC $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" customVNC-* --clobber
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
