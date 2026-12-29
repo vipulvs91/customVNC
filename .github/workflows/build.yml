@@ -2,7 +2,7 @@ name: Build
 
 # Every push is tested and built. A tag such as v1.0.0, pushed or made on GitHub's release page,
 # also puts each installer on the release as soon as it has been tried on a real machine. To build
-# the files of an existing release again, run this workflow by hand and give its tag.
+# an existing release again from the current code, run this workflow by hand and give its tag.
 on:
   push:
     branches: [main]
@@ -29,7 +29,7 @@ jobs:
         run: &checkout |
           # This repository uses SHA-256 object names, which actions/checkout@v4 can't fetch.
           git init --quiet --object-format=sha256 .
-          git fetch --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" "${TAG:-$GITHUB_SHA}"
+          git fetch --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_SHA"
           git checkout --quiet FETCH_HEAD
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
